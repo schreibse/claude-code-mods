@@ -317,7 +317,7 @@ terminal, `TERM_PROGRAM=kwi`) is one: it renders OSC 8 links, but Claude Code do
 
 ```sh
 # ~/.bashrc
-[ "$TERM_PROGRAM" = kwi ] && export FORCE_HYPERLINK=1
+if [ "$TERM_PROGRAM" = kwi ]; then export FORCE_HYPERLINK=1; fi
 ```
 
 Under herdr, see [herdr: images and links](#herdr-images-and-links).

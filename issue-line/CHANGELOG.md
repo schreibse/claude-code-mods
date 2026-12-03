@@ -2,8 +2,9 @@
 
 ## 0.1.1 — 2026-11-25
 
-The issue number and title are one link. A terminal Claude Code draws no OSC 8 links in prints a link's URL
-after its text, and the two links printed the issue URL twice; now it prints it once, after the title.
+The issue number and title are one link. In a terminal where Claude Code draws no OSC 8 links, a link prints
+its text and then its URL. The number and the title were two links, so the issue URL printed twice; now it
+prints once, after the title. A narrow row cuts the title only, and there the URL after it.
 
 ## 0.1.0 — 2026-11-19
 

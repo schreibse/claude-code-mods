@@ -160,6 +160,10 @@ async function mountSession($: Parameters<TestBody>[0], on: Parameters<TestBody>
     return (await ui.find({ type: 'Box' }))?.text ?? ''
   }
   const text = async () => withoutHrefs(await rawText())
+  const headMinWidth = async () => {
+    const ui = await $.ui.mount({ plugin: 'issue-line', surface: 'terminal', component: 'PromptHint', props: { isDraft: false, isWorking: false, hint: scene.hint ?? '?' } })
+    return (await ui.findAll({ type: 'Box' })).map(box => box.props.minWidth).find(width => typeof width === 'number' && width > 0)
+  }
   const command = async (args: string) => {
     const result = await $.command.run({ command: 'issue-line', args } as Parameters<typeof $.command.run>[0])
     await clock.advance(0)
@@ -170,7 +174,7 @@ async function mountSession($: Parameters<TestBody>[0], on: Parameters<TestBody>
     await call({ tool: 'Bash', command, description: 'run', agentId })
     await clock.advance(0)
   }
-  return { text, rawText, kept, queries, command, clock, bash }
+  return { text, rawText, headMinWidth, kept, queries, command, clock, bash }
 }
 
 test('a session told about #2620 shows the issue and its MR on the branch', async ($, on) => {
@@ -255,6 +259,17 @@ test('leaves only the MR number out when the hint line already names it, keeping
 test('a terminal without OSC 8 links prints the issue URL once', async ($, on) => {
   const { rawText } = await mountSession($, on, { prompt: 'implement #2620' })
   expect((await rawText()).split('https://gl/i/2620').length - 1).toBe(1)
+})
+
+test('a narrow row cuts the title only: label, number and 8 title cells stay', async ($, on) => {
+  const open = await mountSession($, on, { prompt: 'implement #2620' })
+  expect(await open.headMinWidth()).toBe('issue #2620 '.length + 8)
+})
+
+test('a closed issue keeps ` closed` too, and a short title asks for no more than its length', async ($, on) => {
+  const closed = { ...ISSUE, state: 'closed', title: 'Typo', relatedMergeRequests: { nodes: [] } }
+  const { headMinWidth } = await mountSession($, on, { prompt: 'implement #2620', glab: () => ({ exitCode: 0, project: { issue: closed, mergeRequest: null } }) })
+  expect(await headMinWidth()).toBe('issue #2620 closed Typo'.length)
 })
 
 test('an MR with no issue shows the MR and its title once', async ($, on) => {

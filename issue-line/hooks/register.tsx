@@ -416,6 +416,8 @@ export const register: Register = on => {
     const mrLead = issue !== null && (mrNumber !== '' || mrState !== '') ? ' · mr ' : mrState !== '' ? ' · ' : ''
     const ci = ciOf(mr?.pipeline ?? null)
     const threads = mr === null || mr.threads === 0 ? '' : mr.openThreads > 0 ? `💬 ${mr.openThreads}` : '✓'
+    const title = shorten(head.title)
+    const lead = `${head.label}${head.number}${head.isClosed ? ' closed' : ''}${head.number === '' ? '' : ' '}`
     return (
       <Box alignItems="flex-start">
         {hint}
@@ -423,14 +425,14 @@ export const register: Register = on => {
           <Text> </Text>
         </Box>
         <Box flexShrink={1} flexWrap="nowrap" minWidth={0} height={1} overflow="hidden">
-          {/* One link for number and title: a terminal without OSC 8 prints its URL once, after the title. */}
-          <Box flexShrink={1} minWidth={8} height={1} overflow="hidden">
+          {/* One link for number and title: a terminal without OSC 8 prints its URL once, after the title. A narrow row cuts the title only. */}
+          <Box flexShrink={1} minWidth={lead.length + Math.min(8, title.length)} height={1} overflow="hidden">
             <Text wrap="truncate-end">
               <Text dimColor>{head.label}</Text>
               <Link href={head.url}>
                 <Text color={head.isClosed ? 'red' : undefined}>{head.number}</Text>
                 <Text color="red">{head.isClosed ? ' closed' : ''}</Text>
-                <Text dimColor>{`${head.number === '' ? '' : ' '}${shorten(head.title)}`}</Text>
+                <Text dimColor>{`${head.number === '' ? '' : ' '}${title}`}</Text>
               </Link>
             </Text>
           </Box>
